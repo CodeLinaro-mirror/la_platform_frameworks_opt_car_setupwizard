@@ -30,13 +30,17 @@ LOCAL_MODULE_TAGS := optional
 
 LOCAL_USE_AAPT2 := true
 
-LOCAL_STATIC_ANDROID_LIBRARIES += $(ANDROID_SUPPORT_CAR_TARGETS)
+LOCAL_STATIC_ANDROID_LIBRARIES += \
+    android-support-car
 
 LOCAL_PROGUARD_ENABLED := disabled
 
 include $(BUILD_STATIC_JAVA_LIBRARY)
 
-# Use the following include to make our test apk.
-ifeq (,$(ONE_SHOT_MAKEFILE))
-    include $(call all-makefiles-under,$(LOCAL_PATH))
-endif
+#disable build in PDK, robotests won't build
+ifneq ($(TARGET_BUILD_PDK),true)
+    # Use the following include to make our test apk.
+    ifeq (,$(ONE_SHOT_MAKEFILE))
+        include $(call all-makefiles-under,$(LOCAL_PATH))
+    endif
+endif #TARGET_BUILD_PDK
