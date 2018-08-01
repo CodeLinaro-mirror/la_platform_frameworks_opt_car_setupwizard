@@ -15,7 +15,7 @@
  */
 package com.android.car.setupwizardlib.robolectric;
 
-import android.annotation.NonNull;
+import androidx.annotation.NonNull;
 
 import org.junit.runners.model.InitializationError;
 import org.robolectric.RobolectricTestRunner;
@@ -43,7 +43,7 @@ public class CarSetupWizardLibRobolectricTestRunner extends RobolectricTestRunne
 
     static {
         AAR_VERSIONS = new HashMap<>();
-        AAR_VERSIONS.put("car", "1.0.0-alpha3");
+        AAR_VERSIONS.put("car", "1.0.0-alpha4");
         AAR_VERSIONS.put("appcompat", "1.0.0-alpha1");
     }
 
