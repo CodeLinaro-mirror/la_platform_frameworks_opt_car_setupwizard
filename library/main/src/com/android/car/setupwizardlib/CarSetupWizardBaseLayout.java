@@ -19,7 +19,6 @@ package com.android.car.setupwizardlib;
 import android.annotation.Nullable;
 import android.content.Context;
 import android.content.res.ColorStateList;
-import android.content.res.Configuration;
 import android.content.res.TypedArray;
 import android.graphics.Rect;
 import android.graphics.Typeface;
@@ -47,7 +46,6 @@ import androidx.annotation.VisibleForTesting;
 
 import com.android.car.setupwizardlib.partner.PartnerConfig;
 import com.android.car.setupwizardlib.partner.PartnerConfigHelper;
-import com.android.car.setupwizardlib.util.FeatureResolver;
 
 import java.util.Locale;
 import java.util.Objects;
@@ -58,7 +56,7 @@ import java.util.Objects;
  * done through methods provided by this class unless that is not possible so as to keep the state
  * internally consistent.
  */
-class CarSetupWizardBaseLayout extends LinearLayout implements CarSetupWizardLayoutInterface {
+class CarSetupWizardBaseLayout extends LinearLayout {
     private static final String TAG = CarSetupWizardBaseLayout.class.getSimpleName();
     private static final int INVALID_COLOR = 0;
     // For mirroring an image
@@ -68,7 +66,6 @@ class CarSetupWizardBaseLayout extends LinearLayout implements CarSetupWizardLay
     private View mTitleBar;
     private TextView mToolbarTitle;
     private PartnerConfigHelper mPartnerConfigHelper;
-    private boolean mSupportsSplitNavLayout;
 
     /* <p>The Primary Toolbar Button should always be used when there is only a single action that
      * moves the wizard to the next screen (e.g. Only need a 'Skip' button).
@@ -163,18 +160,12 @@ class CarSetupWizardBaseLayout extends LinearLayout implements CarSetupWizardLay
                     R.styleable.CarSetupWizardBaseLayout_showProgressBar, false);
             indeterminateProgressBar = attrArray.getBoolean(
                     R.styleable.CarSetupWizardBaseLayout_indeterminateProgressBar, true);
-            mSupportsSplitNavLayout = attrArray.getBoolean(
-                R.styleable.CarSetupWizardBaseLayout_supportsSplitNavLayout, false);
         } finally {
             attrArray.recycle();
         }
 
         LayoutInflater inflater = LayoutInflater.from(getContext());
-        int layoutId = isSplitNavLayoutUsed()
-                ? R.layout.split_nav_layout
-                : R.layout.car_setup_wizard_layout;
-        inflater.inflate(layoutId, this);
-
+        inflater.inflate(R.layout.car_setup_wizard_layout, this);
         View toolbar = findViewById(R.id.application_bar);
         // The toolbar will not be mirrored in RTL
         toolbar.setLayoutDirection(View.LAYOUT_DIRECTION_LTR);
@@ -195,15 +186,10 @@ class CarSetupWizardBaseLayout extends LinearLayout implements CarSetupWizardLay
 
         // Se the title bar.
         setTitleBar(findViewById(R.id.application_bar));
-        if (isSplitNavLayoutUsed()) {
-            mTitleBar.setBackgroundColor(getResources()
-                    .getColor(R.color.suw_color_split_nav_toolbar_background, null));
-        } else {
-            int toolbarBgColor = mPartnerConfigHelper.getColor(
-                    getContext(), PartnerConfig.CONFIG_TOOLBAR_BG_COLOR);
-            if (toolbarBgColor != 0) {
-                mTitleBar.setBackgroundColor(toolbarBgColor);
-            }
+        int toolbarBgColor =
+                mPartnerConfigHelper.getColor(getContext(), PartnerConfig.CONFIG_TOOLBAR_BG_COLOR);
+        if (toolbarBgColor != 0) {
+            mTitleBar.setBackgroundColor(toolbarBgColor);
         }
 
         // Set the toolbar title visibility and text based on the custom attributes.
@@ -258,12 +244,7 @@ class CarSetupWizardBaseLayout extends LinearLayout implements CarSetupWizardLay
         initDivider();
 
         // Set orientation programmatically since the inflated layout uses <merge>
-        if (isSplitNavLayoutUsed() && getResources().getConfiguration().orientation
-                == Configuration.ORIENTATION_LANDSCAPE) {
-            setOrientation(LinearLayout.HORIZONTAL);
-        } else {
-            setOrientation(LinearLayout.VERTICAL);
-        }
+        setOrientation(LinearLayout.VERTICAL);
     }
 
     /**
@@ -540,78 +521,6 @@ class CarSetupWizardBaseLayout extends LinearLayout implements CarSetupWizardLay
         mProgressBar.setProgress(progress);
     }
 
-    @Override
-    public Button getPrimaryActionButton() {
-        return getPrimaryToolbarButton();
-    }
-
-    @Override
-    public void setPrimaryActionButtonVisible(boolean visible) {
-        setPrimaryToolbarButtonVisible(visible);
-    }
-
-    @Override
-    public void setPrimaryActionButtonEnabled(boolean enabled) {
-        setPrimaryToolbarButtonEnabled(enabled);
-    }
-
-    @Override
-    public void setPrimaryActionButtonText(String text) {
-        setPrimaryToolbarButtonText(text);
-    }
-
-    @Override
-    public void setPrimaryActionButtonListener(@Nullable View.OnClickListener listener) {
-        setPrimaryToolbarButtonListener(listener);
-    }
-
-    @Override
-    public void setPrimaryActionButtonFlat(boolean isFlat) {
-        setPrimaryToolbarButtonFlat(isFlat);
-    }
-
-    @Override
-    public boolean isPrimaryActionButtonFlat() {
-        return getPrimaryToolbarButtonFlat();
-    }
-
-    @Override
-    public Button getSecondaryActionButton() {
-        return getSecondaryToolbarButton();
-    }
-
-    @Override
-    public void setSecondaryActionButtonVisible(boolean visible) {
-        setSecondaryToolbarButtonVisible(visible);
-    }
-
-    @Override
-    public void setSecondaryActionButtonEnabled(boolean enabled) {
-        setSecondaryToolbarButtonEnabled(enabled);
-    }
-
-    @Override
-    public void setSecondaryActionButtonText(String text) {
-        setSecondaryToolbarButtonText(text);
-    }
-
-    @Override
-    public void setSecondaryActionButtonListener(@Nullable View.OnClickListener listener) {
-        setSecondaryToolbarButtonListener(listener);
-    }
-
-    /** Returns whether split-nav layout is currently being used */
-    public boolean isSplitNavLayoutUsed() {
-        boolean isSplitNavLayoutEnabled = FeatureResolver.get(getContext())
-                .isSplitNavLayoutFeatureEnabled();
-        return mSupportsSplitNavLayout && isSplitNavLayoutEnabled;
-    }
-
-    /** Returns the content ViewStub of the split-nav layout */
-    public ViewStub getSplitNavContentViewStub() {
-        return findViewById(R.id.layout_content_stub);
-    }
-
     /**
      * Sets the locale to be used for rendering.
      */
@@ -795,9 +704,6 @@ class CarSetupWizardBaseLayout extends LinearLayout implements CarSetupWizardLay
 
     private void initDivider() {
         mDivider = findViewById(R.id.divider);
-        if (mDivider == null) {
-            return;
-        }
         float dividerHeight = mPartnerConfigHelper.getDimension(
                 getContext(),
                 PartnerConfig.CONFIG_TOOLBAR_DIVIDER_LINE_WEIGHT);

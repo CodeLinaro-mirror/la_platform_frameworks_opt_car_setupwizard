@@ -478,8 +478,7 @@ public class CarSetupWizardCompatLayoutTest extends BaseRobolectricTest {
         CarSetupWizardCompatLayout layout = createCarSetupWizardCompatLayout();
 
         ColorDrawable bg = (ColorDrawable) layout.getBackground();
-        assertThat(bg.getColor()).isEqualTo(
-                application.getResources().getColor(R.color.suw_color_background));
+        assertThat(bg).isNull();
     }
 
     @Test
@@ -556,7 +555,7 @@ public class CarSetupWizardCompatLayoutTest extends BaseRobolectricTest {
 
         CarSetupWizardCompatLayout layout = activity.findViewById(R.id.car_setup_wizard_layout);
         View toolbar = layout.findViewById(R.id.application_bar);
-        assertThat(toolbar.getLayoutDirection()).isEqualTo(View.LAYOUT_DIRECTION_LTR);
+        assertThat(toolbar.getTextDirection()).isEqualTo(View.TEXT_DIRECTION_LTR);
         assertThat(layout.shouldMirrorNavIcons()).isTrue();
     }
 
