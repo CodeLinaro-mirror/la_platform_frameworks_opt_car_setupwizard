@@ -151,8 +151,7 @@ public class CarDrivingStateMonitorTest extends BaseRobolectricTest {
         ShadowCar.setIsConnected(true);
         mCarDrivingStateMonitor.stopMonitor();
         mCarDrivingStateMonitor.startMonitor();
-        assertThat(mCarDrivingStateMonitor.mHandler
-            .hasCallbacks(mCarDrivingStateMonitor.mDisconnectRunnable)).isFalse();
+        assertThat(mCarDrivingStateMonitor.mHandler.hasMessagesOrCallbacks()).isFalse();
     }
 
     @Test
