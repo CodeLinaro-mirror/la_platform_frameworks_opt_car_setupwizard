@@ -50,10 +50,6 @@ public class CarSetupWizardUiUtilsTest {
                     | View.SYSTEM_UI_FLAG_LAYOUT_STABLE
                     | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION;
 
-    private static final int[] RES_ID_NAV_AND_STATUS_BARS = new int[]{
-            android.R.attr.statusBarColor,
-            android.R.attr.navigationBarColor};
-
     // Note that these colors are defined in the test theme
     private static final int TEST_THEME = R.style.NavAndStatusBarTestTheme;
     private static final int EXPECTED_COLOR_STATUS_BAR = Integer.decode("#001");
