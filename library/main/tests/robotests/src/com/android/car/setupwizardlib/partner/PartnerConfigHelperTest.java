@@ -89,8 +89,6 @@ public class PartnerConfigHelperTest {
 
     @Test
     public void getColor_shouldReturnExpectedColor() {
-        // Making this a global variable makes the VM crash when tests run.
-        ColorStateList grayColorStateList = ColorStateList.valueOf(android.R.color.darker_gray);
 
         PartnerConfigHelper helper = PartnerConfigHelper.get(application);
         assertThat(helper.mPartnerResourceCache).doesNotContainKey(TEST_COLOR_RESOURCE_NAME);
@@ -104,8 +102,6 @@ public class PartnerConfigHelperTest {
 
     @Test
     public void getColor_whenCacheHasColorStateList_shouldReturnExpectedColor() {
-        // Making this a global variable makes the VM crash when tests run.
-        ColorStateList grayColorStateList = ColorStateList.valueOf(android.R.color.darker_gray);
 
         PartnerConfigHelper helper = PartnerConfigHelper.get(application);
         assertThat(helper.mPartnerResourceCache).doesNotContainKey(TEST_COLOR_RESOURCE_NAME);
